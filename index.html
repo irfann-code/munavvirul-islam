@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STUDENTS RESULT SYSTEM</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border: 1px solid #000000;
+            border-radius: 15px;
+
+
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 16px;
+            margin-top: 0;
+            color: #555;
+        }
+
+        select {
+            padding: 8px;
+            width: 100%;
+            margin-bottom: 15px;
+            border-radius: 15px;
+
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+
+        td {
+            border: 1px solid #000;
+            padding: 8px;
+            font-size: 14px;
+        }
+
+        .subject-title {
+            text-align: center;
+            font-weight: bold;
+            background: #f0f0f0;
+        }
+
+        .total-row td {
+            font-weight: bold;
+            background: #f5f5f5;
+        }
+
+        .result.pass {
+            text-align: center;
+            font-size: 18px;
+            color: #155724;
+            background: #d4edda;
+        }
+
+        .result.fail {
+            text-align: center;
+            font-size: 18px;
+            color: #721c24;
+            background: #f8d7da;
+        }
+
+        .download-btn {
+            display: block;
+            text-align: center;
+            margin: 15px auto;
+            padding: 10px 25px;
+            background: #28a745;
+            color: #fff;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 25px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            background: linear-gradient(135deg, #2fa6da, #ecf0f1, #002738);
+            color: #000000;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .whatsapp-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 10px 20px;
+            background: #25D366;
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>MUNAVVIRUL ISLAM</h1>
+        <h2>ANNUAL EXAM RESULT @2025-2026</h2>
+
+        <label><b>Select Class</b></label>
+        <select id="classSelect" onchange="loadStudents()">
+            <option value="">-- Select Class --</option>
+            <option value="1">Class 1</option>
+            <option value="2">Class 2</option>
+            <option value="3">Class 3</option>
+            <option value="4">Class 4</option>
+            <option value="6">Class 6</option>
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+
+        </select>
+
+        <label><b>Select Student</b></label>
+        <select id="studentSelect" onchange="showResult()">
+            <option value="">-- Select Student --</option>
+        </select>
+
+        <div id="resultArea" style="display:none;">
+
+            <table>
+                <tr>
+                    <td><b>NAME</b></td>
+                    <td id="sname"></td>
+                </tr>
+                <tr>
+                    <td><b>CLASS</b></td>
+                    <td id="sclass"></td>
+                </tr>
+            </table>
+
+            <table id="subjectTable"></table>
+
+            <table>
+
+            </table>
+
+            <a class="download-btn" onclick="window.print()">DOWNLOAD</a>
+
+        </div>
+    </div>
+
+    <script>
+        /* SUBJECTS */
+        const classSubjects = {
+            "1": ["DUROOS", "IMLAK", "FIQH", "AQLAK"],
+            "2": ["AQEEDA", "DUROOS", "QUR'AN", "HIFL", "LISAN", "FIQH"],
+            "3": ["DUROOS", "FIQH", "LISAN", "QUR'AN & THADREEB", "HIFL", "AQEEDA", "THAREEKH"],
+            "4": ["FIQH", "AQEEDA", "THAREEKH", "QUR'AN & THADREEB", "HIFL", "DUROOS", "LISAN"],
+            "6": ["THAREEKH", "FIQH", "QUR'AN", "HIFL", "LISAN", "DUROOS"],
+            "8": ["LISAN", "DUROOS", "THAREEKH", "FIQH"],
+            "9": ["DUROOS", "THAREEKH", "LISAN", "FIQH"],
+        };
+
+        /* COMPLETE DATA – EDITABLE */
+        const data = {
+
+            "1": {
+                totalAttendance: 180,
+                students: {
+                    "MUHEMMED MUZAMMIL R": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "IYAAN MOOPAN M": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "IMTHIYAS KM": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MURSHID P": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MUHAMMED SHAHSAN MP": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MUHAMMED INAYATH KALEEL TV": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "HAMAD AMEER PT": { present: 0, marks: { DUROOS: 0, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "ABDUL AYSAN K": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MUHAMMED MIRSHAN NP": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "SHIBIL MUHAMMED A": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MUHAMMED ASHIQUE K ": { present: 0, marks: { DUROOS: 0, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MUHAMMED HASHIM PP": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "LIYAN MUHAMMED MV": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "LIHAN MUHAMMED V": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "NAHYAN MV": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "NAVAN MUHAMMED JAMSHAL M ": { present: 0, marks: { DUROOS: 0, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "FAIS TV": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "HAYSAM MUHAMMED TV": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MUHAMMED ADHIN V": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "MUHAMMED EESA VE": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "AMINA SIYA P": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "KADHEEJA NAIFA NPT": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "EEDHA FATHIMA C": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "FATHIMA MUSFIRA M": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "SHAHZA FATHIMA CM": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "SABA MARIYAM KP": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "ALEESHA MAKKA PT": { present: 0, marks: { DUROOS: 0, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "LISA FATHIMA VV": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "HAIRA FATHIMA R": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "YASHA FATHIMA CM": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "NABA AILIN KP": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "AYSHA AJVA MP": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "RIDHA JEBIN KK": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "AFA AIRIN VP": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "HAMDHA FATHIMAB VP": { present: 0, marks: { DUROOS: 0, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+                    "LISA T": { present: 0, marks: { DUROOS: 20, IMLAK: 20, FIQH: 20, AQLAK: 20 } },
+
+                }
+            },
+
+            "2": {
+                totalAttendance: 180,
+                students: {
+                    "Jasal pv": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Aflah PP": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Ayan MV ": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Rabeeh Rahman P": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Hisan KP": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Ayaash Abdul Khadar CK": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Shanib PP": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Zaihan B": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Zayan K": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Razin K": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Razin V": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Ayaan Km": { present: 0, marks: { AQEEDA: 20, DUROOS: 0, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Salmanul Faris kK": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Zain zaman KP": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Asim Hisan Rahman P": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Hamdhan TK": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Aman v": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Aifa Fathima PPM": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Aiza Fathima M": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Lahna CP": { present: 0, marks: { AQEEDA: 0, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Fatima Rafa V": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Noora Fathima c": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Aysha K": { present: 0, marks: { AQEEDA: 0, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Jaza maryam M": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Ayisha Nidha K": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Shifa Sherin PT": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                    "Isra Maryam k": { present: 0, marks: { AQEEDA: 20, DUROOS: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, FIQH: 20 } },
+                }
+            },
+
+            "3": {
+                totalAttendance: 180,
+                students: {
+                    "hasbih Mustafa. K": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Aflah KP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Anshad KP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Sadad KP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Mohammad Ayan TV": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Irfan KP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "noor hafil umar tv": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Ishaal VM": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "ayaan muhammed cp": { present: 0, marks: { DUROOS: 0, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Ahyan VP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Abdul Naheem V.E.K.": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Adil Mahmood TV": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Ayan Sha R": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Nasih.K": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Adil MP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Arafa Mazin A": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Farooq P": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Nasil K": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Mohammad Shahid Pt": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Ayan Irshad P": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Muhammad Anas AK": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Niya Fatima VP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Ayisha Naseef KP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Rizvi P": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "fathima Jihana KTO": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Fathima Afna. K": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Jahanara TV": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Shahana Fathima P": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Ifa Tanzeel V E": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Ayisha Hiba CP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Alna. M": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "zaha Fazil KP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Lisa Mahak MT": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Fathima Shehma. cp": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Shenza. U": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+                    "Fatima Sheza AP": { present: 0, marks: { DUROOS: 20, FIQH: 20, LISAN: 20, "QUR'AN & THADREEB": 20, HIFL: 20, AQEEDA: 20, THAREEKH: 20 } },
+
+                }
+            },
+            "4": {
+                totalAttendance: 180,
+                students: {
+                    "LIZAM ABDULLAH A": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "RAIHAN PT": { present: 0, marks: { FIQH: 20, AQEEDA: 0, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED NAZAL CK": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED SHAMEEL VK": { present: 0, marks: { FIQH: 0, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED HASHIM P": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED AYAN K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED AYASH K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MOHAMMED SHAFEEQUE V": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "DANISH M": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "LAHAN MOHAMMED CP": { present: 0, marks: { FIQH: 0, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED SAHADH MP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED MISHAL K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED SHAZIM TV": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "RAZAL RAHMAN K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "AIZEN AHMMED CM": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "ZAIN MOHEMMED MV": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "AHIL ZAIDH AP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED AZIM": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHAMMED ABOOBAKER": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MUHEMMED ZAYAN EP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA JUMANA P": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA HADHIYA C": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "ISHAL FATHIMA MK": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "AYISHA SAFA KP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA JANNA M": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA NEHA M": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA SAFA MP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA JANNA K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "MISRA MUJEEB P": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA RAZA V": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "DHIYA KP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "AMAL FATHIMA ": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "LIYA KP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA SHASHA K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "AYISHA NAIMA K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA RISNA U": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FATHIMA FARHA M": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "AYISHA THAIMA PP": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "ZAHRA FATHIMA MV": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "AYISHA FAIHA K": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "HANA KV": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                    "FARA MEHRIN AK": { present: 0, marks: { FIQH: 20, AQEEDA: 20, THAREEKH: 20, "QUR'AN & THADREEB": 20, HIFL: 20, DUROOS: 20, LISAN: 20 } },
+                }
+            },
+
+            /* ================= CLASS 6 ================= */
+            "6": {
+                totalAttendance: 180,
+                students: {
+                    "Mohammed Rizan VV": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "mohmmed Shamnas CM": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Mohammed Shamnadh K": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Nishadh K": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Rishan v": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Mohammed Rihan v": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Maher zain C": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Mohammed Anas C": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Akhif Mahmood TV": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Arafa Mishari A": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Mohammed Ajmal KP": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Mohammed Fazan MT": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Al ameen PT": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Fathima Shafna K": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Ayisha Misna V": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Isha Shebin TK": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Laiba Fathima NPT": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Hiza Maryam CV": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Shifana K": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Fathima Nisla CV": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Eva Thanzeel VE": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Zoya Maryam M": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Fathima Nuza C": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Fathima Nidha k": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                    "Misna Mujeeb P": { present: 0, marks: { THAREEKH: 20, FIQH: 20, "QUR'AN": 20, HIFL: 20, LISAN: 20, DUROOS: 20 } },
+                }
+            },
+
+            /* ================= CLASS 8 ================= */
+            "8": {
+                totalAttendance: 180,
+                students: {
+                    "Muhammed ameen pp": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Muhammed Shihan ck": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Muhammed shahal k": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Muhammed shahnad km": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Ajvad k": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Muhammed saeed p": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Muhammed shahbas p": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Muhammed afreed T": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Fathima shanza TV": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Fathima rafla p": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Arafa igana p": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Jaza p": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Ayisha thesni ppm": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Rida Fathima mv": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+                    "Diya k": { present: 0, marks: { LISAN: 20, DUROOS: 20, THAREEKH: 20, FIQH: 20 } },
+
+                }
+            },
+            /* ================= CLASS 9 ================= */
+            "9": {
+                totalAttendance: 180,
+                students: {
+                    "Jahfil KM": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Sabah PV": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Nabhan K": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Shahal P": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Mohammed Shahal B": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Jumana Sherin PV": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Haneena TP": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Limna Jafer V": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Isha Fathima K": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+                    "Ayisha Sidriyya PP": { present: 0, marks: { DUROOS: 20, THAREEKH: 20, LISAN: 20, FIQH: 20 } },
+
+                }
+            },
+
+
+
+        };
+
+        /* LOAD STUDENTS */
+        function loadStudents() {
+            studentSelect.innerHTML = '<option value="">-- Select Student --</option>';
+            resultArea.style.display = "none";
+            const cls = classSelect.value;
+            if (!data[cls]) return;
+            Object.keys(data[cls].students).forEach(n => {
+                studentSelect.innerHTML += `<option value="${n}">${n}</option>`;
+            });
+        }
+
+        /* SHOW RESULT */
+        function showResult() {
+            const cls = classSelect.value;
+            const name = studentSelect.value;
+            if (!name) return;
+
+            const student = data[cls].students[name];
+            sname.innerText = name;
+            sclass.innerText = cls;
+
+            subjectTable.innerHTML = '<tr><td colspan="2" class="subject-title">SUBJECTS</td></tr>';
+            let total = 0, pass = true;
+
+            classSubjects[cls].forEach(sub => {
+                const m = student.marks[sub];
+                total += m;
+                if (m < 18) pass = false;
+
+            });
+
+            subjectTable.innerHTML += `
+ 
+ <tr><td colspan="2" class="result ${pass ? 'pass' : 'fail'}">${pass ? 'PASSED' : 'FAILED'}</td></tr>`;
+
+
+
+            resultArea.style.display = "block";
+        }
+    </script>
+
+    <div class="footer">
+
+
+        <a class="whatsapp-btn" href="https://wa.me/919633980430?text=HELLO%20IRFAN" target="_blank">Chat on
+            WhatsApp</a>
+        <p>DESIGNER & DEVELOPER OF THIS SYSTEM</p>
+        <h3>MUHEMMED IRFAN</h3>
+        <p>📞 96339 80430</p>
+    </div>
+
+</body>
+
+</html>
